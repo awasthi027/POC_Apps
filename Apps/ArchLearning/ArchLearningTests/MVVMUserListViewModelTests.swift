@@ -7,6 +7,7 @@
 //
 
 import Testing
+import Foundation
 import SwiftData
 @testable import ArchLearning
 
@@ -76,5 +77,15 @@ struct MVVMUserListViewModelTests {
             Issue.record("Expected error state, got \(sut.state)")
             return
         }
+    }
+
+    @Test func onAppearShowsActionableMessageWhenServiceUnavailable() async throws {
+        let service = MockUserService()
+        service.errorToThrow = APIClientError.unavailable(retryAfter: nil)
+        let sut = MVVMUserListViewModel(service: service, modelContext: try makeInMemoryContext())
+
+        await sut.onAppear()
+
+        #expect(sut.state == .error(APIClientError.unavailable(retryAfter: nil).localizedDescription))
     }
 }

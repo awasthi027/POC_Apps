@@ -8,6 +8,7 @@
 //
 
 import Testing
+import Foundation
 @testable import ArchLearning
 
 @MainActor
@@ -34,6 +35,16 @@ struct CleanUserListViewModelTests {
             Issue.record("Expected error state, got \(sut.state)")
             return
         }
+    }
+
+    @Test func onAppearShowsActionableMessageWhenServiceUnavailable() async {
+        let useCase = MockFetchUsersUseCase()
+        useCase.errorToThrow = APIClientError.unavailable(retryAfter: nil)
+        let sut = CleanUserListViewModel(fetchUsersUseCase: useCase)
+
+        await sut.onAppear()
+
+        #expect(sut.state == .error(APIClientError.unavailable(retryAfter: nil).localizedDescription))
     }
 
     @Test func onAppearIsIdempotentAfterFirstLoad() async {

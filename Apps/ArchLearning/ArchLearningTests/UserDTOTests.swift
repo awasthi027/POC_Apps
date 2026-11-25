@@ -54,4 +54,40 @@ struct UserDTOTests {
         #expect(entity.fullName == "Michael Lawson")
         #expect(entity.avatarURL?.absoluteString == "https://reqres.in/img/faces/7-image.jpg")
     }
+
+    @Test func dropsMalformedRecordInsteadOfFailingWholeList() throws {
+        let json = """
+        {
+            "data": [
+                { "id": 7, "email": "a@reqres.in", "first_name": "Michael", "last_name": "Lawson", "avatar": null },
+                { "id": "eight", "email": "b@reqres.in", "first_name": "Lindsay", "last_name": "Ferguson" },
+                { "id": 9, "first_name": "Tobias", "last_name": "Funke" },
+                { "id": 10, "email": "c@reqres.in", "first_name": "Byron", "last_name": "Fields" }
+            ]
+        }
+        """.data(using: .utf8)!
+
+        let response = try JSONDecoder().decode(UsersResponseDTO.self, from: json)
+
+        #expect(response.data.map(\.id) == [7, 10])
+        #expect(response.data.allSatisfy { $0.toEntity().avatarURL == nil })
+    }
+
+    @Test func toleratesMissingOrChangedPaginationFields() throws {
+        let json = #"{ "page": "2", "data": [] }"#.data(using: .utf8)!
+
+        let response = try JSONDecoder().decode(UsersResponseDTO.self, from: json)
+
+        #expect(response.page == nil)
+        #expect(response.totalPages == nil)
+        #expect(response.data.isEmpty)
+    }
+
+    @Test func failsWhenDataArrayIsMissing() {
+        let json = #"{ "page": 2 }"#.data(using: .utf8)!
+
+        #expect(throws: DecodingError.self) {
+            _ = try JSONDecoder().decode(UsersResponseDTO.self, from: json)
+        }
+    }
 }

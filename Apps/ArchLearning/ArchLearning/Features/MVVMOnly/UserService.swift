@@ -3,8 +3,10 @@
 //  ArchLearning
 //
 //  MVVM-only demo: no repository / use case abstraction on top. The
-//  service is a thin networking wrapper and the view model below talks to
-//  it (and to SwiftData) directly. Contrast this with the Clean + MVVM
+//  service is a thin networking wrapper and the view model talks to it
+//  (and to SwiftData) directly. Because `UserService` is a protocol that
+//  is injected into the view model, the view model can be tested with a
+//  mock, with no extra layers needed. Contrast this with the Clean + MVVM
 //  screen, which inserts a Repository + UseCase layer between the view
 //  model and the data sources.
 //
